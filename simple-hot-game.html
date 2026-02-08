@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOT Token - Simple Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .user-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        input[type="text"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            width: 200px;
+            margin-right: 10px;
+        }
+        
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #ff5252;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .game-section {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px;
+            min-width: 120px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .game-area {
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px dashed #ff9a9e;
+        }
+        
+        .click-area {
+            font-size: 4em;
+            cursor: pointer;
+            padding: 20px;
+            transition: transform 0.1s;
+        }
+        
+        .click-area:hover {
+            background: #fff5f5;
+            border-radius: 10px;
+        }
+        
+        .click-area:active {
+            transform: scale(0.95);
+        }
+        
+        .leaderboard {
+            background: #f0f8e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .rank {
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .token-info {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .contract-address {
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🔥</div>
+            <h1>HOT Token Game</h1>
+            <p class="subtitle">简单有趣的HOT代币推广游戏</p>
+        </header>
+        
+        <section class="user-section">
+            <h2>欢迎来到HOT代币游戏</h2>
+            <div class="input-group">
+                <input type="text" id="usernameInput" placeholder="输入您的昵称">
+                <button id="setUsernameBtn">设置昵称</button>
+            </div>
+            <p>设置昵称后开始玩游戏，赚取HOT代币！</p>
+        </section>
+        
+        <section class="game-section">
+            <h2>游戏统计</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <div>我的HOT</div>
+                    <div class="stat-value" id="balance">0</div>
+                </div>
+                <div class="stat-box">
+                    <div>总点击数</div>
+                    <div class="stat-value" id="totalClicks">0</div>
+                </div>
+                <div class="stat-box">
+                    <div>当前排名</div>
+                    <div class="stat-value" id="currentRank">-</div>
+                </div>
+            </div>
+            
+            <div class="game-area">
+                <h3>点击火焰赚取HOT代币</h3>
+                <div class="click-area" id="clickArea">🔥</div>
+                <p>点击上面的火焰图标赚取HOT代币！</p>
+                <button id="collectBtn" disabled>领取收益</button>
+            </div>
+        </section>
+        
+        <section class="leaderboard">
+            <h2>🔥 HOT代币排行榜</h2>
+            <div id="leaderboardList">
+                <div class="leaderboard-item">
+                    <span class="rank">排名</span>
+                    <span>玩家</span>
+                    <span>HOT数量</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span class="rank">1</span>
+                    <span>Loading...</span>
+                    <span>0</span>
+                </div>
+            </div>
+        </section>
+        
+        <section class="token-info">
+            <h2>HOT Token 信息</h2>
+            <p>HOT代币是基于Base链的创新代币</p>
+            <div class="contract-address" id="contractAddress">
+                0x000000000000000000000000000000000000dead
+            </div>
+            <p>符号: HOT | 总量: 1,000,000,000,000</p>
+        </section>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="https://x.com/hotfunsaga" target="_blank" style="color: #ff6b6b; text-decoration: none; margin: 0 10px;">Twitter</a>
+            <a href="#" style="color: #ff6b6b; text-decoration: none; margin: 0 10px;">Telegram</a>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // 游戏状态
+        let gameState = {
+            username: '',
+            balance: 0,
+            totalClicks: 0,
+            currentRank: '-'
+        };
+        
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            // 尝试加载本地存储的用户名
+            const savedUsername = localStorage.getItem('hotGameUsername');
+            if (savedUsername) {
+                document.getElementById('usernameInput').value = savedUsername;
+                setUserName(savedUsername);
+            }
+            
+            // 加载排行榜
+            loadLeaderboard();
+            
+            // 每30秒更新一次排行榜
+            setInterval(loadLeaderboard, 30000);
+        });
+        
+        // 设置用户名
+        document.getElementById('setUsernameBtn').addEventListener('click', function() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (username) {
+                setUserName(username);
+                localStorage.setItem('hotGameUsername', username);
+            } else {
+                showNotification('请输入昵称！');
+            }
+        });
+        
+        // 回车键设置用户名
+        document.getElementById('usernameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('setUsernameBtn').click();
+            }
+        });
+        
+        // 设置用户名函数
+        function setUserName(username) {
+            gameState.username = username;
+            
+            // 更新界面
+            document.querySelector('.user-section h2').textContent = `欢迎, ${username}!`;
+            document.getElementById('setUsernameBtn').disabled = true;
+            document.getElementById('clickArea').style.cursor = 'pointer';
+            
+            // 向服务器注册用户
+            const mockAddress = '0x' + Array.from({length: 40}, () => Math.floor(Math.random()*16).toString(16)).join('');
+            
+            fetch('/api/set-username', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: username,
+                    address: mockAddress
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    gameState.balance = data.player.score || 0;
+                    updateDisplay();
+                }
+            })
+            .catch(error => {
+                console.error('设置用户名时出错:', error);
+            });
+        }
+        
+        // 点击火焰区域
+        document.getElementById('clickArea').addEventListener('click', function() {
+            if (!gameState.username) {
+                showNotification('请先设置昵称！');
+                return;
+            }
+            
+            // 增加余额
+            gameState.balance += 1;
+            gameState.totalClicks += 1;
+            
+            // 更新显示
+            updateDisplay();
+            
+            // 添加点击动画
+            this.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 100);
+            
+            // 发送到服务器
+            submitScore('click-game', 1);
+            
+            // 随机显示额外奖励
+            if (Math.random() < 0.1) { // 10% 概率获得额外奖励
+                const bonus = Math.floor(Math.random() * 5) + 1;
+                gameState.balance += bonus;
+                showNotification(`🎉 幸运奖励: +${bonus} HOT!`);
+                updateDisplay();
+                submitScore('click-game', bonus);
+            }
+        });
+        
+        // 领取收益按钮
+        document.getElementById('collectBtn').addEventListener('click', function() {
+            if (gameState.balance > 0) {
+                showNotification(`💰 成功领取 ${gameState.balance} HOT!`);
+                // 这里可以添加实际的代币领取逻辑
+            }
+        });
+        
+        // 提交分数到服务器
+        function submitScore(gameType, score) {
+            if (!gameState.username) return;
+            
+            const mockAddress = '0x' + Array.from({length: 40}, () => Math.floor(Math.random()*16).toString(16)).join('');
+            
+            fetch('/api/submit-score', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    player_address: mockAddress,
+                    game_type: gameType,
+                    score: score
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    gameState.balance = data.new_score || gameState.balance;
+                    updateDisplay();
+                }
+            })
+            .catch(error => {
+                console.error('提交分数时出错:', error);
+            });
+        }
+        
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('balance').textContent = gameState.balance;
+            document.getElementById('totalClicks').textContent = gameState.totalClicks;
+            document.getElementById('collectBtn').disabled = gameState.balance === 0;
+        }
+        
+        // 加载排行榜
+        function loadLeaderboard() {
+            fetch('/api/leaderboard')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateLeaderboardUI(data.entries);
+                        
+                        // 更新当前用户排名
+                        const currentUserRank = data.entries.find(entry => entry.Name === gameState.username);
+                        if (currentUserRank) {
+                            gameState.currentRank = currentUserRank.Rank;
+                            document.getElementById('currentRank').textContent = currentUserRank.Rank;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('加载排行榜时出错:', error);
+                });
+        }
+        
+        // 更新排行榜UI
+        function updateLeaderboardUI(entries) {
+            const leaderboardList = document.getElementById('leaderboardList');
+            leaderboardList.innerHTML = '';
+            
+            // 添加标题
+            const titleItem = document.createElement('div');
+            titleItem.className = 'leaderboard-item';
+            titleItem.innerHTML = `
+                <span class="rank">排名</span>
+                <span>玩家</span>
+                <span>HOT数量</span>
+            `;
+            leaderboardList.appendChild(titleItem);
+            
+            if (entries.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'leaderboard-item';
+                emptyItem.textContent = '暂无数据';
+                leaderboardList.appendChild(emptyItem);
+                return;
+            }
+            
+            entries.forEach(entry => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                
+                // 高亮当前用户
+                if (entry.Name === gameState.username) {
+                    item.style.background = '#fff5e6';
+                    item.style.borderLeft = '3px solid #ff9800';
+                }
+                
+                item.innerHTML = `
+                    <span class="rank">${entry.Rank}</span>
+                    <span>${entry.Name}</span>
+                    <span>${entry.Score}</span>
+                `;
+                leaderboardList.appendChild(item);
+            });
+        }
+        
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

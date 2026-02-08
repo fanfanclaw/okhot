@@ -1,0 +1,16 @@
+{
+  "flames": [
+    {
+      "id": "flame_1770533926_testuser",
+      "twitter": "testuser",
+      "ca": "0x742d35Cc6634C0532925a3b844Bc454e4438d412",
+      "x": 50,
+      "y": 50,
+      "clicks": 1,
+      "created": "2026-02-08T14:58:46.968732486+08:00"
+    }
+  ],
+  "click_stats": {
+    "testuser": 1
+  }
+}

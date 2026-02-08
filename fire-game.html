@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOT Token - Fire Flame Social Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: white;
+            min-height: 100vh;
+            overflow: auto; /* 允许滚动 */
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            min-height: 100vh; /* 确保容器至少占满视口高度 */
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            font-size: 5em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px #ff6b6b, 0 0 30px #ff6b6b;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            color: #ffd700;
+        }
+        
+        .input-section {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid #ff6b6b;
+        }
+        
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        input[type="text"] {
+            padding: 12px 15px;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 250px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+        }
+        
+        .game-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            height: 500px;
+            position: relative;
+            border: 1px solid #4a9fe3;
+            overflow: auto; /* 允许滚动 */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g fill="%23FFD700"><circle cx="16" cy="10" r="4"/><rect x="12" y="14" width="8" height="10" rx="1"/><rect x="10" y="24" width="4" height="6"/><rect x="18" y="24" width="4" height="6"/><circle cx="14" cy="9" r="1" fill="%23000"/><circle cx="18" cy="9" r="1" fill="%23000"/><path d="M12 12 L10 8 L14 10 Z" fill="%23FF6B6B"/></g></svg>') 16 16, auto;
+        }
+        
+        .player {
+            position: absolute;
+            font-size: 2em;
+            z-index: 20;
+            transition: left 0.1s, top 0.1s;
+            pointer-events: none; /* 不影响点击火焰 */
+        }
+        
+        .flame {
+            position: absolute;
+            font-size: 2em;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23ff6b6b" stroke="%23ffffff" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="%23ff8e53"/></svg>') 12 12, pointer;
+            transition: transform 0.2s;
+            text-shadow: 0 0 10px #ff6b6b;
+            z-index: 5;
+        }
+        
+        .flame:hover, .flame:active {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+        
+        @media (max-width: 768px) {
+            .flame {
+                font-size: 2.5em; /* 在移动设备上更大，更容易点击 */
+            }
+        }
+        
+        .flame-info {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 10px;
+            max-width: 200px;
+            z-index: 20;
+            display: none;
+        }
+        
+        .flame-twitter {
+            color: #1DA1F2;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        
+        .leaderboard {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border: 1px solid #ffd700;
+        }
+        
+        .leaderboard-title {
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .leaderboard-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            align-items: center;
+            transition: background 0.3s;
+        }
+        
+        .leaderboard-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+        
+        .leaderboard-rank {
+            font-weight: bold;
+            color: #ffd700;
+            width: 40px;
+            font-size: 1.2em;
+        }
+        
+        .leaderboard-user {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .leaderboard-twitter {
+            color: #1DA1F2;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+        
+        .leaderboard-twitter:hover {
+            text-decoration: underline;
+        }
+        
+        .leaderboard-clicks {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid #4a9fe3;
+        }
+        
+        .token-info {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+            border: 1px solid #ff6b6b;
+        }
+        
+        .contract-address {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            word-break: break-all;
+            border: 1px solid #ff6b6b;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .social-btn {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            padding: 10px 20px;
+            border: 1px solid #ffd700;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .social-btn:hover {
+            background: rgba(255, 215, 0, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(74, 159, 227, 0.9);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 107, 107, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 120px;
+            border: 1px solid #ff6b6b;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .welcome-content {
+            text-align: center;
+            max-width: 600px;
+            padding: 20px;
+        }
+        
+        .welcome-logo {
+            font-size: 8em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px #ff6b6b;
+            animation: pulse 2s infinite;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.5em;
+            margin-bottom: 40px;
+            color: #ffd700;
+        }
+        
+        .big-fire-animation {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .fire {
+            font-size: 4em;
+            animation: bounce 1.5s infinite alternate;
+        }
+        
+        .fire:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .fire:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .welcome-instructions {
+            margin: 30px 0;
+            font-size: 1.2em;
+        }
+        
+        .welcome-input {
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 215, 0, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .logout-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.4);
+        }
+        
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+        
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            input[type="text"] {
+                width: 100%;
+                max-width: 300px;
+                margin-bottom: 10px;
+            }
+            
+            .game-area {
+                height: 300px; /* 减少高度以适应移动设备 */
+                min-height: 250px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .logo {
+                font-size: 4em;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stat-box {
+                width: 100%;
+            }
+            
+            .leaderboard-list {
+                max-height: 250px; /* 为移动设备调整排行榜高度 */
+            }
+            
+            /* 移动设备上的火焰尺寸调整 */
+            .flame {
+                font-size: 1.5em;
+            }
+            
+            .welcome-logo {
+                font-size: 6em;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1.2em;
+            }
+            
+            .fire {
+                font-size: 3em;
+            }
+            
+            .big-fire-animation {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🔥</div>
+            <h1>FIRE FLAME SOCIAL GAME</h1>
+            <p class="subtitle">点燃你的社交火焰，传播HOT Token!</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div>火焰总数</div>
+                <div class="stat-value" id="totalFlames">0</div>
+            </div>
+            <div class="stat-box">
+                <div>活跃用户</div>
+                <div class="stat-value" id="activeUsers">0</div>
+            </div>
+            <div class="stat-box">
+                <div>总点击数</div>
+                <div class="stat-value" id="totalClicks">0</div>
+            </div>
+        </div>
+        
+        <section class="input-section">
+            <h2>添加你的社交火焰</h2>
+            <p>输入你的Twitter和CA地址，创建属于你的火焰，让大家来点击吧！</p>
+            <div class="input-group">
+                <input type="text" id="twitterInput" placeholder="输入Twitter用户名 (不含@)">
+                <input type="text" id="caInput" placeholder="输入CA地址">
+                <button id="addFlameBtn">添加火焰</button>
+            </div>
+            <div class="instructions">
+                <p>🔥 你是消防员！</p>
+                <p>🖱️ 鼠标：直接点击移动的火焰</p>
+                <p>⌨️ 键盘：使用方向键控制消防员角色捕捉火焰</p>
+                <p>💡 提示: 火焰会不断移动，快来捕捉它们吧！</p>
+            </div>
+        </section>
+        
+        <section class="game-area" id="gameArea">
+            <!-- 火焰将通过JavaScript动态生成 -->
+            <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">
+                点击"添加火焰"按钮创建你的社交火焰
+            </div>
+        </section>
+        
+        <section class="leaderboard">
+            <h3 class="leaderboard-title">🔥 火焰热度排行榜</h3>
+            <div class="leaderboard-list" id="leaderboardList">
+                <div class="leaderboard-item">
+                    <span class="leaderboard-rank">排名</span>
+                    <span style="flex: 1;">用户</span>
+                    <span>点击数</span>
+                </div>
+                <div class="leaderboard-item">
+                    <span class="leaderboard-rank">#1</span>
+                    <span class="leaderboard-user">Loading...</span>
+                    <span class="leaderboard-clicks">0</span>
+                </div>
+            </div>
+        </section>
+        
+        <section class="token-info">
+            <h2>HOT Token 信息</h2>
+            <p>革命性的社区驱动代币，构建可持续发展的生态</p>
+            
+            <div class="contract-address">
+                0x000000000000000000000000000000000000dead
+            </div>
+            
+            <p><strong>符号:</strong> HOT | <strong>总量:</strong> 1,000,000,000,000 | <strong>网络:</strong> Base Chain</p>
+        </section>
+        
+        <div class="social-links">
+            <a href="https://x.com/hotfunsaga" class="social-btn" target="_blank">𝕏 Twitter</a>
+            <a href="#" class="social-btn" target="_blank">💬 Telegram</a>
+            <a href="#" class="social-btn" target="_blank">📖 白皮书</a>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <div class="flame-info" id="flameInfo"></div>
+    
+    <script>
+        // 游戏状态
+        let flames = [];
+        let gameState = {
+            totalFlames: 0,
+            activeUsers: 0,
+            totalClicks: 0
+        };
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查本地存储，如果已有用户信息则直接进入游戏
+            const savedUser = localStorage.getItem('flameChaserUser');
+            if (savedUser) {
+                try {
+                    const userData = JSON.parse(savedUser);
+                    if (userData.twitter && userData.ca) {
+                        enterGame(userData.twitter, userData.ca);
+                        return;
+                    }
+                } catch (e) {
+                    console.log('本地存储数据无效，显示欢迎页面');
+                }
+            }
+            
+            // 显示欢迎页面
+            showWelcomeScreen();
+        });
+
+        // 显示欢迎页面
+        function showWelcomeScreen() {
+            // 创建欢迎页面元素
+            const welcomeScreen = document.createElement('div');
+            welcomeScreen.className = 'welcome-screen';
+            welcomeScreen.id = 'welcome-screen';
+            welcomeScreen.innerHTML = `
+                <div class="welcome-content">
+                    <div class="welcome-logo">🔥</div>
+                    <h1>FLAME CHASER</h1>
+                    <p class="welcome-subtitle">点燃你的社交火焰，加入HOT Token社区！</p>
+                    
+                    <div class="big-fire-animation">
+                        <div class="fire">🔥</div>
+                        <div class="fire">🔥</div>
+                        <div class="fire">🔥</div>
+                    </div>
+                    
+                    <div class="welcome-instructions">
+                        <p>输入你的Twitter和CA地址，加入火焰追逐游戏！</p>
+                    </div>
+                    
+                    <div class="input-section welcome-input">
+                        <div class="input-group">
+                            <input type="text" id="twitterInput" placeholder="Twitter用户名 (不含@)">
+                            <input type="text" id="caInput" placeholder="CA地址">
+                            <button id="enterGameBtn">进入游戏</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertBefore(welcomeScreen, document.body.firstChild);
+            
+            // 添加游戏屏幕元素
+            const gameScreen = document.querySelector('.container');
+            gameScreen.id = 'game-screen';
+            gameScreen.style.display = 'none';
+            
+            // 添加排行榜列标题
+            const leaderboardTitle = document.querySelector('#leaderboardList');
+            if (leaderboardTitle) {
+                const titleRow = document.createElement('div');
+                titleRow.className = 'leaderboard-item';
+                titleRow.innerHTML = `
+                    <span class="leaderboard-rank">排名</span>
+                    <span style="flex: 1;">用户</span>
+                    <span>CA地址</span>
+                    <span>点击数</span>
+                `;
+                leaderboardTitle.insertBefore(titleRow, leaderboardTitle.firstChild);
+            }
+            
+            // 添加控制按钮
+            const controlsDiv = document.createElement('div');
+            controlsDiv.className = 'game-controls';
+            controlsDiv.innerHTML = `
+                <button id="addMoreBtn" class="control-btn">添加更多火焰</button>
+                <button id="logoutBtn" class="control-btn logout-btn">退出游戏</button>
+            `;
+            gameScreen.appendChild(controlsDiv);
+            
+            // 绑定事件
+            bindEvents();
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 进入游戏按钮事件
+            document.getElementById('enterGameBtn')?.addEventListener('click', function() {
+                const twitter = document.getElementById('twitterInput').value.trim();
+                const ca = document.getElementById('caInput').value.trim();
+                
+                if (!twitter) {
+                    showNotification('请输入Twitter用户名！');
+                    return;
+                }
+                
+                if (!ca) {
+                    showNotification('请输入CA地址！');
+                    return;
+                }
+                
+                // 验证Twitter用户名格式
+                if (!/^[A-Za-z0-9_]{1,15}$/.test(twitter)) {
+                    showNotification('请输入有效的Twitter用户名（1-15个字符，仅限字母数字下划线）');
+                    return;
+                }
+                
+                // 验证CA地址格式 (简单验证)
+                if (!/^0x[a-fA-F0-9]{40}$/.test(ca)) {
+                    showNotification('请输入有效的CA地址（以0x开头，后跟40个十六进制字符）');
+                    return;
+                }
+                
+                enterGame(twitter, ca);
+                
+                // 创建用户的火焰
+                setTimeout(() => {
+                    createFlame(twitter, ca);
+                }, 1000);
+            });
+
+            // 添加更多按钮事件
+            document.getElementById('addMoreBtn')?.addEventListener('click', function() {
+                // 创建一个新的火焰输入弹窗
+                const newTwitter = prompt('请输入新的Twitter用户名:');
+                if (!newTwitter) return;
+                
+                const newCa = prompt('请输入对应的CA地址:');
+                if (!newCa) return;
+                
+                // 验证输入
+                if (!/^[A-Za-z0-9_]{1,15}$/.test(newTwitter)) {
+                    showNotification('请输入有效的Twitter用户名');
+                    return;
+                }
+                
+                if (!/^0x[a-fA-F0-9]{40}$/.test(newCa)) {
+                    showNotification('请输入有效的CA地址');
+                    return;
+                }
+                
+                // 创建新火焰
+                createFlame(newTwitter, newCa);
+            });
+
+            // 退出游戏按钮事件
+            document.getElementById('logoutBtn')?.addEventListener('click', function() {
+                localStorage.removeItem('flameChaserUser');
+                location.reload(); // 重新加载页面以显示欢迎页面
+            });
+
+            // 回车键进入游戏
+            document.getElementById('caInput')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('enterGameBtn').click();
+                }
+            });
+        }
+
+        // 进入游戏
+        function enterGame(twitter, ca) {
+            // 保存到本地存储
+            localStorage.setItem('flameChaserUser', JSON.stringify({twitter, ca}));
+            
+            // 显示游戏页面
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            // 初始化游戏
+            initializeGame();
+        }
+
+        // 初始化游戏
+        function initializeGame() {
+            // 初始化游戏区域
+            initializeGameArea();
+            
+            // 加载现有火焰和排行榜
+            loadFlames();
+            loadLeaderboard();
+            
+            // 每30秒更新一次排行榜
+            setInterval(loadLeaderboard, 30000);
+            
+            // 每10秒更新一次统计数据
+            setInterval(updateStats, 10000);
+        }
+
+        // 初始化游戏区域
+        function initializeGameArea() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+            
+            // 添加欢迎信息
+            const welcomeDiv = document.createElement('div');
+            welcomeDiv.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%; color: #666; text-align: center;';
+            welcomeDiv.innerHTML = `
+                <div>
+                    <div style="font-size: 2em; margin-bottom: 20px;">🔥</div>
+                    <div>欢迎来到火焰追逐游戏！火焰即将出现...</div>
+                    <div style="margin-top: 10px; font-size: 0.9em;">点击火焰可查看用户信息并跳转到Twitter</div>
+                </div>
+            `;
+            gameArea.appendChild(welcomeDiv);
+        }
+
+        // 添加火焰
+        function createFlame(twitter, ca) {
+            const flame = {
+                id: Date.now() + Math.random(),
+                twitter: twitter,
+                ca: ca,
+                x: Math.random() * 70 + 15, // 保证在边界内
+                y: Math.random() * 70 + 15,
+                clicks: 0,
+                createdAt: new Date()
+            };
+            
+            flames.push(flame);
+            renderFlame(flame);
+            
+            // 更新统计
+            gameState.totalFlames = flames.length;
+            updateStats();
+            
+            showNotification(`🔥 新火焰已添加: @${twitter} | CA: ${ca.substring(0, 6)}...${ca.substring(38)}`);
+            
+            // 保存到服务器
+            saveFlameToServer(flame);
+        }
+
+        // 渲染火焰
+        function renderFlame(flame) {
+            const gameArea = document.getElementById('gameArea');
+            
+            // 移除旧的火焰元素
+            const oldFlame = document.getElementById(`flame-${flame.id}`);
+            if (oldFlame) {
+                oldFlame.remove();
+            }
+            
+            const flameEl = document.createElement('div');
+            flameEl.className = 'flame';
+            flameEl.id = `flame-${flame.id}`;
+            flameEl.innerHTML = '🔥';
+            flameEl.style.left = `${flame.x}%`;
+            flameEl.style.top = `${flame.y}%`;
+            
+            flameEl.onclick = function(e) {
+                handleFlameClick(flame, e);
+            };
+            
+            flameEl.onmouseover = function(e) {
+                showFlameInfo(flame, e);
+            };
+            
+            flameEl.onmouseout = function() {
+                hideFlameInfo();
+            };
+            
+            gameArea.appendChild(flameEl);
+        }
+
+        // 处理火焰点击
+        function handleFlameClick(flame, event) {
+            event.stopPropagation();
+            
+            flame.clicks += 1;
+            gameState.totalClicks += 1;
+            
+            // 更新统计
+            updateStats();
+            
+            // 动画效果
+            const flameEl = document.getElementById(`flame-${flame.id}`);
+            flameEl.style.transform = 'scale(1.5)';
+            setTimeout(() => {
+                flameEl.style.transform = 'scale(1)';
+            }, 200);
+            
+            // 在服务器记录点击
+            recordFlameClick(flame);
+            
+            // 打开Twitter页面
+            window.open(`https://twitter.com/${flame.twitter}`, '_blank');
+        }
+
+        // 显示火焰信息
+        function showFlameInfo(flame, event) {
+            const info = document.getElementById('flameInfo');
+            info.innerHTML = `
+                <div style="margin-bottom: 5px;"><strong>@${flame.twitter}</strong></div>
+                <div class="flame-twitter" onclick="window.open('https://twitter.com/${flame.twitter}', '_blank')">访问Twitter</div>
+                <div style="margin-top: 5px; font-size: 0.8em;">CA: ${flame.ca.substring(0, 6)}...${flame.ca.substring(38)}</div>
+                <div style="margin-top: 5px; font-size: 0.8em;">点击次数: ${flame.clicks}</div>
+            `;
+            info.style.display = 'block';
+            info.style.left = `${event.pageX + 10}px`;
+            info.style.top = `${event.pageY + 10}px`;
+        }
+
+        // 隐藏火焰信息
+        function hideFlameInfo() {
+            document.getElementById('flameInfo').style.display = 'none';
+        }
+
+        // 保存火焰到服务器
+        function saveFlameToServer(flame) {
+            fetch('/api/save-flame', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    twitter: flame.twitter,
+                    ca: flame.ca,
+                    x: flame.x,
+                    y: flame.y
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    console.error('保存火焰失败:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('保存火焰时出错:', error);
+            });
+        }
+
+        // 记录火焰点击
+        function recordFlameClick(flame) {
+            fetch('/api/click-flame', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    twitter: flame.twitter
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    console.error('记录点击失败:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('记录点击时出错:', error);
+            });
+        }
+
+        // 加载火焰
+        function loadFlames() {
+            fetch('/api/get-flames')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        flames = data.flames;
+                        const gameArea = document.getElementById('gameArea');
+                        gameArea.innerHTML = '';
+                        
+                        flames.forEach(flame => {
+                            renderFlame(flame);
+                        });
+                        
+                        gameState.totalFlames = flames.length;
+                        gameState.activeUsers = flames.length;
+                        updateStats();
+                    }
+                })
+                .catch(error => {
+                    console.error('加载火焰时出错:', error);
+                });
+        }
+
+        // 加载排行榜
+        function loadLeaderboard() {
+            fetch('/api/get-leaderboard')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateLeaderboardUI(data.leaderboard);
+                    }
+                })
+                .catch(error => {
+                    console.error('加载排行榜时出错:', error);
+                });
+        }
+
+        // 更新排行榜UI
+        function updateLeaderboardUI(leaderboard) {
+            const leaderboardList = document.getElementById('leaderboardList');
+            if (!leaderboardList) return;
+            
+            // 清除除标题外的所有内容
+            while (leaderboardList.children.length > 1) {
+                leaderboardList.removeChild(leaderboardList.lastChild);
+            }
+            
+            if (leaderboard.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'leaderboard-item';
+                emptyItem.textContent = '暂无数据';
+                emptyItem.style.textAlign = 'center';
+                leaderboardList.appendChild(emptyItem);
+                return;
+            }
+            
+            leaderboard.forEach((entry, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                
+                // 高亮前三名
+                if (index < 3) {
+                    item.style.background = index === 0 ? 'rgba(255, 215, 0, 0.2)' : 
+                                          index === 1 ? 'rgba(220, 220, 220, 0.2)' : 
+                                          'rgba(205, 127, 50, 0.2)';
+                }
+                
+                item.innerHTML = `
+                    <span class="leaderboard-rank">#${index + 1}</span>
+                    <span class="leaderboard-user">
+                        <span>🔥</span>
+                        <span>${entry.name}</span>
+                        <a href="https://twitter.com/${entry.name}" target="_blank" class="leaderboard-twitter">@${entry.name}</a>
+                    </span>
+                    <span>${entry.ca ? entry.ca.substring(0, 6) + '...' + entry.ca.substring(38) : 'N/A'}</span>
+                    <span class="leaderboard-clicks">${entry.clicks}</span>
+                `;
+                leaderboardList.appendChild(item);
+            });
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            document.getElementById('totalFlames')?.textContent = gameState.totalFlames;
+            document.getElementById('activeUsers')?.textContent = gameState.activeUsers;
+            document.getElementById('totalClicks')?.textContent = gameState.totalClicks;
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            if (notification) {
+                notification.textContent = message;
+                notification.style.display = 'block';
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // 持续移动所有火焰（增加趣味性）
+        // 根据设备类型调整移动速度
+        const isMobile = window.innerWidth <= 768;
+        const moveInterval = isMobile ? 200 : 100; // 移动设备上移动稍慢一些
+
+        setInterval(() => {
+            if (flames.length > 0) {
+                // 更新所有火焰的位置
+                flames.forEach(flame => {
+                    // 随机方向移动，带边界检测
+                    flame.x += (Math.random() - 0.5) * (isMobile ? 1 : 2); // 移动设备上移动稍慢
+                    flame.y += (Math.random() - 0.5) * (isMobile ? 1 : 2);
+
+                    // 边界检测
+                    if (flame.x < 5) flame.x = 5;
+                    if (flame.x > 90) flame.x = 90;
+                    if (flame.y < 5) flame.y = 5;
+                    if (flame.y > 90) flame.y = 90;
+
+                    renderFlame(flame);
+                });
+            }
+        }, moveInterval); // 根据设备类型调整更新频率
+
+        // 玩家控制（消防员角色）
+        let player = {
+            x: 50,
+            y: 50,
+            speed: 2
+        };
+
+        // 添加玩家到游戏区域
+        function initPlayer() {
+            const gameArea = document.getElementById('gameArea');
+            if (!gameArea) return;
+            
+            const playerEl = document.createElement('div');
+            playerEl.className = 'player';
+            playerEl.id = 'player';
+            playerEl.innerHTML = '🧑‍🚒'; // 消防员
+            gameArea.appendChild(playerEl);
+            updatePlayerPosition();
+        }
+
+        // 更新玩家位置
+        function updatePlayerPosition() {
+            const playerEl = document.getElementById('player');
+            if (playerEl) {
+                playerEl.style.left = `${player.x}%`;
+                playerEl.style.top = `${player.y}%`;
+            }
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'ArrowUp':
+                    e.preventDefault();
+                    player.y = Math.max(5, player.y - player.speed);
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    player.y = Math.min(90, player.y + player.speed);
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    player.x = Math.max(5, player.x - player.speed);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    player.x = Math.min(90, player.x + player.speed);
+                    break;
+            }
+            updatePlayerPosition();
+        });
+
+        // 初始化玩家
+        window.addEventListener('load', initPlayer);
+    </script>
+</body>
+</html>
